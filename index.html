@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Broiler Performance Calculator
+  </title>
+     <link rel="stylesheet" href="css/style.css" />
+  </head>
+ <body>
+  <header>
+   <div class="wrap">
+    <div>
+     <h1>
+      🐔 Broiler Performance
+     </h1>
+     <p>
+      Kalkulator performa satu periode pemeliharaan
+     </p>
+    </div>
+    <div class="tag">
+     Warsa
+    </div>
+   </div>
+  </header>
+  <br>
+  <main class="wrap">
+   <div class="grid">
+    <section>
+     <div class="card">
+      <h2>
+       1. Data periode
+      </h2>
+      <div class="fields">
+       <div class="field">
+        <label for="farm">
+         Nama kandang / periode
+        </label>
+        <input id="farm" placeholder="Contoh: Kandang A - Periode 01"/>
+       </div>
+       <div class="field">
+        <label for="docDate">
+         Tanggal DOC masuk
+        </label>
+        <input id="docDate" type="date"/>
+       </div>
+       <div class="field">
+        <label for="harvestDate">
+         Tanggal panen / evaluasi
+        </label>
+        <input id="harvestDate" type="date"/>
+       </div>
+       <div class="field">
+        <label for="age">
+         Umur ayam (hari)
+        </label>
+        <input id="age" min="1" placeholder="Contoh: 35" step="1" type="number"/>
+       </div>
+      </div>
+      <p class="note">
+       Jika tanggal DOC dan panen diisi, umur dihitung otomatis. Lu tetap bisa mengubah umur secara manual.
+      </p>
+     </div>
+     <div class="card">
+      <h2>
+       2. Populasi dan deplesi
+      </h2>
+      <div class="fields">
+       <div class="field">
+        <label for="placed">
+         Populasi awal DOC (ekor)
+        </label>
+        <input id="placed" min="1" placeholder="10000" step="1" type="number"/>
+       </div>
+       <div class="field">
+        <label for="dead">
+         Kematian (ekor)
+        </label>
+        <input id="dead" min="0" step="1" type="number" value="0"/>
+       </div>
+       <div class="field">
+        <label for="culled">
+         Afkir (ekor)
+        </label>
+        <input id="culled" min="0" step="1" type="number" value="0"/>
+       </div>
+       <div class="field">
+        <label for="sold">
+         Jumlah ayam terjual / dipanen (ekor)
+        </label>
+        <input id="sold" min="0" placeholder="Otomatis dari sisa populasi" step="1" type="number"/>
+       </div>
+      </div>
+      <p class="note">
+       Jumlah panen otomatis = populasi awal &minus; kematian &minus; afkir. Isi manual jika ada ayam tersisa, sampling, atau perbedaan jumlah aktual.
+      </p>
+     </div>
+     <div class="card">
+      <h2>
+       3. Pakan terpakai
+      </h2>
+      <div class="fields">
+       <div class="field">
+        <label for="sackCount">
+         Jumlah karung pakan habis
+        </label>
+        <input id="sackCount" min="0" placeholder="Contoh: 2500" step="0.01" type="number"/>
+       </div>
+       <div class="field">
+        <label for="sackWeight">
+         Berat setiap karung (kg)
+        </label>
+        <input id="sackWeight" min="0.01" step="0.01" type="number" value="50"/>
+       </div>
+      </div>
+      <p class="note">
+       Cukup masukkan jumlah karung yang habis dan berat per karung. Total kg dan FCR dihitung otomatis. Contoh: 2.500 karung &times; 50 kg = 125.000 kg.
+      </p>
+     </div>
+     <div class="card">
+      <h2>
+       4. Bobot panen
+      </h2>
+      <div class="segment">
+       <label>
+        <input checked="" name="weightMode" type="radio" value="average"/>
+        Bobot rata-rata + jumlah panen
+       </label>
+       <label>
+        <input name="weightMode" type="radio" value="total"/>
+        Total bobot panen
+       </label>
+      </div>
+      <div class="fields" id="averageFields">
+       <div class="field">
+        <label for="avgWeight">
+         Bobot rata-rata (kg/ekor)
+        </label>
+        <input id="avgWeight" min="0" placeholder="Contoh: 2.05" step="0.001" type="number"/>
+       </div>
+       <div class="field">
+        <label>
+         Jumlah panen yang digunakan
+        </label>
+        <input disabled="" id="soldMirror" type="number"/>
+       </div>
+      </div>
+      <div class="fields hidden" id="totalFields">
+       <div class="field">
+        <label for="totalWeight">
+         Total bobot hidup panen (kg)
+        </label>
+        <input id="totalWeight" min="0" placeholder="Contoh: 19800" step="0.01" type="number"/>
+       </div>
+      </div>
+      <p class="note">
+       Pilih salah satu metode. Pada metode rata-rata, total bobot dihitung dari bobot rata-rata &times; jumlah panen. Pada metode total, bobot rata-rata dihitung dari total bobot &divide; jumlah panen.
+      </p>
+     </div>
+     <div class="actions no-print">
+      <button id="calculate">
+       Hitung performa
+      </button>
+      <button class="secondary" id="save">
+       Simpan periode
+      </button>
+      <button class="secondary" id="reset">
+       Kosongkan form
+      </button>
+     </div>
+    </section>
+    <aside>
+     <div class="card">
+      <h2>
+       Hasil performa
+      </h2>
+      <p class="sub">
+       Hasil berubah otomatis saat data diubah.
+      </p>
+      <div class="metrics">
+       <div class="metric">
+        <span>
+         Index Performance (IP)
+        </span>
+        <strong id="ip">
+         &mdash;
+        </strong>
+        <small>
+         poin
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         FCR
+        </span>
+        <strong id="fcr">
+         &mdash;
+        </strong>
+        <small>
+         kg pakan / kg bobot hidup
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Mortalitas
+        </span>
+        <strong id="mortality">
+         &mdash;
+        </strong>
+        <small>
+         kematian / populasi awal
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Deplesi
+        </span>
+        <strong id="depletion">
+         &mdash;
+        </strong>
+        <small>
+         kematian + afkir
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Livability
+        </span>
+        <strong id="live">
+         &mdash;
+        </strong>
+        <small>
+         100% &minus; deplesi
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         ADG
+        </span>
+        <strong id="adg">
+         &mdash;
+        </strong>
+        <small>
+         gram/ekor/hari
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Total bobot panen
+        </span>
+        <strong id="biomass">
+         &mdash;
+        </strong>
+        <small>
+         kg hidup
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Pakan per ekor panen
+        </span>
+        <strong id="feedBird">
+         &mdash;
+        </strong>
+        <small>
+         kg/ekor
+        </small>
+       </div>
+       <div class="metric">
+        <span>
+         Total pakan
+        </span>
+        <strong id="sacks">
+         &mdash;
+        </strong>
+        <small>
+         karung
+        </small>
+       </div>
+      </div>
+      <div class="status" id="assessment">
+       Isi data periode untuk melihat hasil evaluasi.
+      </div>
+      <p class="note" id="validation">
+      </p>
+     </div>
+     <div class="card">
+      <h2>
+       Rumus yang digunakan
+      </h2>
+      <div class="formula">
+       <b>
+        FCR
+       </b>
+       = total pakan terpakai (kg) &divide; total bobot hidup panen (kg)
+      </div>
+      <div class="formula">
+       <b>
+        Mortalitas
+       </b>
+       = kematian &divide; populasi awal &times; 100%
+      </div>
+      <div class="formula">
+       <b>
+        Deplesi
+       </b>
+       = (kematian + afkir) &divide; populasi awal &times; 100%
+      </div>
+      <div class="formula">
+       <b>
+        Livability
+       </b>
+       = 100% &minus; deplesi (%)
+      </div>
+      <div class="formula">
+       <b>
+        IP / EPEF
+       </b>
+       = livability (%) &times; BB rata-rata (kg) &divide; (umur (hari) &times; FCR) &times; 100
+      </div>
+      <div class="formula">
+       <b>
+        ADG
+       </b>
+       = BB rata-rata (kg) &divide; umur (hari) &times; 1.000
+      </div>
+      <p class="note">
+       IP di sini memakai livability setelah kematian dan afkir (deplesi). Praktik pencatatan dapat berbeda antar perusahaan/integrator; hanya sebagai referensi.
+      </p>
+     </div>
+    </aside>
+   </div>
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+     <div>
+      <h2 style="margin:0">
+       Riwayat periode tersimpan
+      </h2>
+      <p class="sub" style="margin:4px 0 0">
+       Tersimpan lokal di browser/perangkat ini.
+      </p>
+     </div>
+     <div class="actions no-print" style="margin:0">
+      <button class="secondary" id="export">
+       Backup JSON
+      </button>
+      <button class="secondary" id="importBtn">
+       Restore JSON
+      </button>
+      <button class="secondary" onclick="window.print()">
+       Cetak laporan
+      </button>
+      <input accept="application/json" class="hidden" id="importFile" type="file"/>
+     </div>
+    </div>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>
+         Periode
+        </th>
+        <th>
+         Umur
+        </th>
+        <th>
+         BB panen
+        </th>
+        <th>
+         FCR
+        </th>
+        <th>
+         IP
+        </th>
+        <th>
+         Deplesi
+        </th>
+        <th class="no-print">
+         Aksi
+        </th>
+       </tr>
+      </thead>
+      <tbody id="history">
+       <tr>
+        <td colspan="7">
+         Belum ada periode tersimpan.
+        </td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+    <p class="note">
+     Backup JSON secara berkala. Menghapus data browser/cache atau berpindah perangkat dapat menghilangkan data lokal.
+    </p>
+   </div>
+  </main>
+  <footer>
+   Broiler Performance Calculator &middot; Perhitungan membantu evaluasi, bukan pengganti target performa strain dan standar teknis peternakan.
+  </footer>
+     <script src="js/app.js"></script>
+  </body>
+</html>
+
